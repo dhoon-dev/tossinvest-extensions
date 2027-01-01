@@ -6,6 +6,8 @@ This project is not affiliated with, endorsed by, or maintained by Toss Securiti
 
 ## Installation
 
+Requires Python 3.13 or later.
+
 ```bash
 uv add tossinvest-extensions
 pip install tossinvest-extensions
@@ -42,10 +44,10 @@ truncates `page.results`.
 The method returns `CommunityCommentsPage`.
 
 ```python
-page.results       # list[CommunityComment]
-page.key           # cursor for the next page
-page.total_count   # total comments reported by TossInvest
-page.has_next      # whether another page is available
+page.results  # list[CommunityComment]
+page.key  # cursor for the next page
+page.total_count  # total comments reported by TossInvest
+page.has_next  # whether another page is available
 ```
 
 Each `CommunityComment` exposes parsed fields for author, body, board metadata,
@@ -138,7 +140,8 @@ asyncio.run(main())
 ## Development
 
 ```bash
-uv sync
+uv audit --locked
+uv sync --locked --all-extras --group docs
 uv run ruff format .
 uv run ruff check .
 uv run ty check

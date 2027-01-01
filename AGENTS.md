@@ -16,7 +16,7 @@ Generated source, documentation, comments, test names, and commit-facing text in
 
 ## Dependency and Tooling Rules
 
-- This project targets Python 3.12+.
+- This project targets Python 3.13+.
 - Use `uv` for project commands. Prefer locked commands in CI-like validation:
   `uv sync --locked --all-extras --group docs`.
 - Before changing behavior that depends on third-party packages, GitHub Actions, Sphinx, pytest, Ruff, ty, uv, httpx, Pydantic, or other external tools, consult current documentation first.
@@ -26,6 +26,7 @@ Generated source, documentation, comments, test names, and commit-facing text in
 Run the focused command for the change first. Before handing off broad changes, run the full local gate:
 
 ```bash
+uv audit --locked
 uv sync --locked --all-extras --group docs
 uv run --locked ruff format --check .
 uv run --locked ruff check .
