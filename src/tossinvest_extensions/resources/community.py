@@ -5,6 +5,7 @@ from __future__ import annotations
 from urllib.parse import quote
 
 from tossinvest_extensions._http import AsyncHTTPClient, SyncHTTPClient
+from tossinvest_extensions.config import CERT_BASE_URL
 from tossinvest_extensions.models import (
     CommentSortType,
     CommunityComment,
@@ -17,8 +18,6 @@ from tossinvest_extensions.models import (
 )
 
 from ._utils import require_non_empty, require_positive_int
-
-CERT_BASE_URL = "https://wts-cert-api.tossinvest.com"
 
 
 def _limited_comments_page(

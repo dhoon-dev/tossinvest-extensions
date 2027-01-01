@@ -19,6 +19,11 @@ Use common stock codes and symbols such as ``000660`` for Korean stocks and
 ``AAPL`` for US stocks. TossInvest's internal stock code is resolved by the
 SDK.
 
+Each SDK client generates an anonymous ``deviceId`` cookie for HTTPS requests to
+the TossInvest information and community API hosts. If your HTTP client already
+sends a ``deviceId`` cookie, the SDK uses that value. Public reads do not require
+login or OpenAPI credentials.
+
 Signature
 ^^^^^^^^^
 

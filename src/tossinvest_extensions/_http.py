@@ -3,11 +3,12 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Mapping
+from uuid import uuid4
 
 import httpx
 
 from ._serialization import join_url, json_body, serialize_query
-from .config import TossInvestExtensionsConfig
+from .config import CERT_BASE_URL, DEFAULT_BASE_URL, TossInvestExtensionsConfig
 from .errors import (
     TossInvestExtensionsAPIError,
     TossInvestExtensionsHTTPError,
@@ -18,6 +19,18 @@ SAFE_RETRY_METHODS = {"GET", "HEAD", "OPTIONS"}
 RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
 DEFAULT_RETRY_DELAY = 1.0
 MAX_RETRY_DELAY = 30.0
+_WTS_HOSTS = {httpx.URL(url).host for url in (DEFAULT_BASE_URL, CERT_BASE_URL)}
+
+
+def _add_device_cookie(request: httpx.Request, device_id: str) -> None:
+    """Identify anonymous WTS requests without modifying the caller's cookie jar."""
+    if request.url.scheme != "https" or request.url.host not in _WTS_HOSTS:
+        return
+    cookies = request.headers.get("Cookie", "")
+    if any(item.strip().startswith("deviceId=") for item in cookies.split(";")):
+        return
+    device = f"deviceId={device_id}"
+    request.headers["Cookie"] = f"{cookies}; {device}" if cookies else device
 
 
 class SyncHTTPClient:
@@ -32,6 +45,7 @@ class SyncHTTPClient:
         self.config = config
         self._owns_client = http_client is None
         self._client = http_client or httpx.Client(timeout=config.timeout)
+        self._device_id = str(uuid4())
 
     @property
     def is_closed(self) -> bool:
@@ -78,13 +92,15 @@ class SyncHTTPClient:
         if headers:
             request_headers.update(headers)
         try:
-            return self._client.request(
+            request = self._client.build_request(
                 method,
                 join_url(self.config.base_url, path),
                 params=serialize_query(params),
                 json=json_body(json),
                 headers=request_headers,
             )
+            _add_device_cookie(request, self._device_id)
+            return self._client.send(request)
         except httpx.TransportError as exc:
             raise TossInvestExtensionsHTTPError(
                 f"TossInvest web API HTTP transport failed for {method} {path}.",
@@ -110,6 +126,7 @@ class AsyncHTTPClient:
         self.config = config
         self._owns_client = http_client is None
         self._client = http_client or httpx.AsyncClient(timeout=config.timeout)
+        self._device_id = str(uuid4())
 
     @property
     def is_closed(self) -> bool:
@@ -156,13 +173,15 @@ class AsyncHTTPClient:
         if headers:
             request_headers.update(headers)
         try:
-            return await self._client.request(
+            request = self._client.build_request(
                 method,
                 join_url(self.config.base_url, path),
                 params=serialize_query(params),
                 json=json_body(json),
                 headers=request_headers,
             )
+            _add_device_cookie(request, self._device_id)
+            return await self._client.send(request)
         except httpx.TransportError as exc:
             raise TossInvestExtensionsHTTPError(
                 f"TossInvest web API HTTP transport failed for {method} {path}.",
